@@ -20,14 +20,14 @@ public enum MCPTools {
     private static let perception: [[String: Any]] = [
         tool(
             name: "ghost_context",
-            description: "Get orientation: focused app, window title, URL (browsers), focused element, and interactive elements. Call this before acting on any app.",
+            description: "Get orientation. Returns a JSON object with focused app, window title, URL (browsers), focused element, and interactive elements. Call this before acting on any app.",
             properties: [
                 "app": prop("string", "App name to get context for. If omitted, returns focused app."),
             ]
         ),
         tool(
             name: "ghost_state",
-            description: "List all running apps and their windows with titles, positions, and sizes.",
+            description: "List all running apps. Returns a JSON array of app objects, each with windows (titles, positions, sizes).",
             properties: [
                 "app": prop("string", "Filter to a specific app."),
             ]
@@ -56,7 +56,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_inspect",
-            description: "Full metadata about one element. Call this before acting on something you're unsure about. Returns role, title, position, size, actionable status, supported actions, editable, DOM id, and more.",
+            description: "Full metadata about one element matching `query`. Call this before acting on something you're unsure about. Returns role, title, position, size, actionable status, supported actions, editable, DOM id, and more.",
             properties: [
                 "query": prop("string", "Element to inspect."),
                 "role": prop("string", "AX role filter."),
@@ -67,7 +67,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_element_at",
-            description: "What element is at this screen position? Bridges screenshots and accessibility tree.",
+            description: "What element is at screen position (`x`, `y`)? Bridges screenshots and accessibility tree. Returns the element metadata (role, title, bounds, AX path) or null when nothing actionable is under the point.",
             properties: [
                 "x": prop("number", "X coordinate."),
                 "y": prop("number", "Y coordinate."),
@@ -115,7 +115,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_press",
-            description: "Press a single key. Always include app parameter to ensure correct target.",
+            description: "Press a single key. Always include app parameter to ensure correct target. Returns post-press context (focused element, window title).",
             properties: [
                 "key": prop("string", "Key name: return, tab, escape, space, delete, up, down, left, right, f1-f12."),
                 "modifiers": propArray("string", "Modifier keys: cmd, shift, option, control."),
@@ -125,7 +125,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_hotkey",
-            description: "Press a key combination. Modifier keys are auto-cleared afterward. Always include app parameter.",
+            description: "Press a key combination. Modifier keys are auto-cleared afterward. Always include app parameter. Returns post-hotkey context.",
             properties: [
                 "keys": propArray("string", "Key combo, e.g. [\"cmd\", \"return\"] or [\"cmd\", \"shift\", \"p\"]."),
                 "app": prop("string", "Auto-focus this app first (IMPORTANT for synthetic input)."),
@@ -134,7 +134,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_scroll",
-            description: "Scroll content in a direction.",
+            description: "Scroll content in a direction. Returns scroll result with post-scroll viewport context (visible elements).",
             properties: [
                 "direction": prop("string", "up, down, left, or right."),
                 "amount": prop("integer", "Scroll amount in lines (default: 3)."),
@@ -146,7 +146,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_hover",
-            description: "Move cursor to an element or position WITHOUT clicking. Triggers tooltips, CSS :hover, menu navigation. Use ghost_read after to see what appeared.",
+            description: "Move cursor to an element or position WITHOUT clicking. Triggers tooltips, CSS :hover, menu navigation. Use ghost_read after to see what appeared. Returns hover result with cursor coordinates.",
             properties: [
                 "query": prop("string", "Element to hover over (centers cursor on element)."),
                 "role": prop("string", "AX role filter."),
@@ -158,7 +158,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_long_press",
-            description: "Press and hold at a position for a duration. Triggers long-press menus, Force Touch previews, and drag-initiation behaviors.",
+            description: "Press and hold at a position for a duration. Triggers long-press menus, Force Touch previews, and drag-initiation behaviors. Returns post-press context.",
             properties: [
                 "query": prop("string", "Element to long-press (centers on element)."),
                 "role": prop("string", "AX role filter."),
@@ -172,7 +172,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_drag",
-            description: "Drag from one point to another (left-button only). Find source element by query or specify coordinates. Use for: moving files, adjusting sliders, reordering lists, selecting text, resizing panes.",
+            description: "Drag from one point to (`to_x`, `to_y`), left-button only. Find source element by query or specify from_x/from_y coordinates. Use for: moving files, adjusting sliders, reordering lists, selecting text, resizing panes. Returns drag result with post-drag context.",
             properties: [
                 "from_x": prop("number", "Start X coordinate (logical screen points)."),
                 "from_y": prop("number", "Start Y coordinate."),
@@ -189,7 +189,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_focus",
-            description: "Bring an app or window to the front.",
+            description: "Bring an app or window to the front. Returns the focused app + window state after the switch.",
             properties: [
                 "app": prop("string", "App name to focus."),
                 "window": prop("string", "Window title substring to focus specific window."),
@@ -198,7 +198,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_window",
-            description: "Window management: minimize, maximize, close, restore, move, resize, or list windows.",
+            description: "Window management for `app`: perform `action` (minimize, maximize, close, restore, move, resize, or list). Returns the updated window state (or list of windows when action=list).",
             properties: [
                 "action": prop("string", "minimize, maximize, close, restore, move, resize, or list."),
                 "app": prop("string", "Target app."),
@@ -217,7 +217,7 @@ public enum MCPTools {
     private static let wait: [[String: Any]] = [
         tool(
             name: "ghost_wait",
-            description: "Wait for a condition instead of using fixed delays. Polls until condition is met or timeout.",
+            description: "Wait for a condition instead of using fixed delays. Polls until condition is met or timeout. Returns {satisfied: bool, elapsed_s, last_observed} so the caller knows if the wait succeeded or timed out.",
             properties: [
                 "condition": prop("string", "urlContains, titleContains, elementExists, elementGone, urlChanged, titleChanged."),
                 "value": prop("string", "Match value (required for urlContains, titleContains, elementExists, elementGone)."),
@@ -234,7 +234,7 @@ public enum MCPTools {
     private static let recipes: [[String: Any]] = [
         tool(
             name: "ghost_recipes",
-            description: "List all installed recipes with descriptions and parameters. ALWAYS check this first before doing multi-step tasks manually.",
+            description: "List all installed recipes. Returns a JSON array of recipe summaries, each with name, description, and parameter list. ALWAYS check this first before doing multi-step tasks manually.",
             properties: [:]
         ),
         tool(
@@ -248,7 +248,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_recipe_show",
-            description: "View full recipe details: steps, parameters, preconditions.",
+            description: "View full details for the recipe identified by `name`. Returns a JSON object with steps, parameters, and preconditions.",
             properties: [
                 "name": prop("string", "Recipe name."),
             ],
@@ -256,7 +256,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_recipe_save",
-            description: "Install a new recipe from JSON.",
+            description: "Install a new recipe from `recipe_json` (complete recipe JSON string). Returns {ok, name} or {ok:false, error}.",
             properties: [
                 "recipe_json": prop("string", "Complete recipe JSON string."),
             ],
@@ -264,7 +264,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_recipe_delete",
-            description: "Delete a recipe.",
+            description: "Delete the recipe identified by `name`. Returns {ok} on success or {ok:false, error}.",
             properties: [
                 "name": prop("string", "Recipe name to delete."),
             ],
@@ -314,7 +314,7 @@ public enum MCPTools {
     private static let learning: [[String: Any]] = [
         tool(
             name: "ghost_learn_start",
-            description: "Start observing the user's actions for workflow learning. Ghost OS records clicks, keystrokes, and app switches while the user performs a task manually. Call ghost_learn_stop when the user says they are done. Requires Input Monitoring permission (System Settings > Privacy & Security > Input Monitoring).",
+            description: "Start observing the user's actions for workflow learning. Ghost OS records clicks, keystrokes, and app switches while the user performs a task manually. Call ghost_learn_stop when the user says they are done. Requires Input Monitoring permission (System Settings > Privacy & Security > Input Monitoring). Returns {ok, session_id, started_at}.",
             properties: [
                 "task_description": prop("string", "Brief description of what the user is about to do (e.g., 'send an email in Gmail'). Helps the synthesis step."),
             ]
@@ -326,7 +326,7 @@ public enum MCPTools {
         ),
         tool(
             name: "ghost_learn_status",
-            description: "Check if learning mode is active, how many actions have been recorded, and how long the session has been running.",
+            description: "Check learning-mode status. Returns {active: bool, actions_recorded: int, session_duration_s: float}.",
             properties: [:]
         ),
     ]
